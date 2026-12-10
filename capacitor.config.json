@@ -1,0 +1,8 @@
+{
+  "appId": "dz.madinat.attawabil.admin",
+  "appName": "مدينة التوابل - الإدارة",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https"
+  }
+}
