@@ -13,6 +13,10 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Extract Invoice Project
+        run: |
+          unzip -q Madinat-Attawabil-Admin-Invoice-Ready.zip -d .
+
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
@@ -25,24 +29,31 @@ jobs:
           java-version: 21
 
       - name: Install dependencies
-        run: npm install
-
-      - name: Install Android platform
-        run: npm install @capacitor/android@^7.4.3
+        working-directory: admin
+        run: |
+          npm install
+          npm install @capacitor/android@^7.4.3
 
       - name: Build web app
+        working-directory: admin
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
         run: npm run build
 
       - name: Add Android
+        working-directory: admin
         run: |
           if [ ! -d android ]; then
             npx cap add android
           fi
 
       - name: Sync Android
+        working-directory: admin
         run: npx cap sync android
 
       - name: Build APK
+        working-directory: admin
         run: |
           cd android
           chmod +x gradlew
@@ -51,5 +62,5 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: Madinat-Admin-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: Madinat-Admin-Invoice-APK
+          path: admin/android/app/build/outputs/apk/debug/app-debug.apk
